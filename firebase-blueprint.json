@@ -1,0 +1,223 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Cloud-synced Dolphin companion profile and local-tool activity counters for an authenticated user (zero PII).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "companionName": {
+          "type": "string",
+          "description": "Custom display name of the user's Dolphin companion."
+        },
+        "xp": {
+          "type": "integer",
+          "description": "Accumulated companion sonar XP."
+        },
+        "irTransmits": {
+          "type": "integer",
+          "description": "Total IR signals transmitted."
+        },
+        "nfcReads": {
+          "type": "integer",
+          "description": "Total NFC tags inspected."
+        },
+        "bleScans": {
+          "type": "integer",
+          "description": "Total BLE scans performed."
+        },
+        "netProbes": {
+          "type": "integer",
+          "description": "Total LAN and online diagnostic probes performed."
+        },
+        "darkTheme": {
+          "type": "boolean",
+          "description": "User preference for Cyber-Oceanic Dark theme."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on updates."
+        }
+      },
+      "required": [
+        "userId",
+        "companionName",
+        "xp",
+        "irTransmits",
+        "nfcReads",
+        "bleScans",
+        "netProbes",
+        "darkTheme",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VaultItem": {
+      "title": "VaultItem",
+      "description": "User-owned cloud-synced hardware signal, NFC tag record, IR macro, or BLE bookmark.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "itemType": {
+          "type": "string",
+          "enum": ["IR_SIGNAL", "IR_MACRO", "NFC_TAG", "BLE_BOOKMARK"],
+          "description": "Type of stored hardware vault item."
+        },
+        "title": {
+          "type": "string",
+          "description": "Primary label for the saved signal or device."
+        },
+        "subtitle": {
+          "type": "string",
+          "description": "Secondary descriptor such as remote group, UID, or MAC address."
+        },
+        "category": {
+          "type": "string",
+          "description": "Category tag (TV, Transit, Sensor, Lighting, etc.)."
+        },
+        "protocol": {
+          "type": "string",
+          "description": "Protocol label (NEC, Samsung32, ISO 14443-A, BLE GATT, etc.)."
+        },
+        "frequencyHz": {
+          "type": "integer",
+          "description": "Optional carrier frequency in Hz for IR signals (0 for non-IR)."
+        },
+        "payload": {
+          "type": "string",
+          "description": "Declarative signal timing CSV, NDEF/hex dump, or advertised service summary."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional user notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "itemType",
+        "title",
+        "subtitle",
+        "category",
+        "protocol",
+        "frequencyHz",
+        "payload",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityPack": {
+      "title": "CommunityPack",
+      "description": "Declarative, data-only community IR signal pack, macro recipe, or network preset (zero executable code).",
+      "type": "object",
+      "properties": {
+        "authorId": {
+          "type": "string",
+          "description": "Creator Firebase Auth UID."
+        },
+        "authorName": {
+          "type": "string",
+          "description": "Creator display alias (non-PII)."
+        },
+        "title": {
+          "type": "string",
+          "description": "Signal pack title."
+        },
+        "description": {
+          "type": "string",
+          "description": "Short description of what device or protocol the pack targets."
+        },
+        "packType": {
+          "type": "string",
+          "enum": ["IR_SIGNAL", "IR_MACRO", "NET_PRESET"],
+          "description": "Declarative pack kind."
+        },
+        "category": {
+          "type": "string",
+          "description": "Device or protocol category."
+        },
+        "protocol": {
+          "type": "string",
+          "description": "Signal protocol identifier."
+        },
+        "frequencyHz": {
+          "type": "integer",
+          "description": "Carrier frequency in Hz (0 for non-IR)."
+        },
+        "payloadData": {
+          "type": "string",
+          "description": "Pure declarative timing CSV, Pronto hex, or hostname/port preset."
+        },
+        "visibility": {
+          "type": "string",
+          "enum": ["public"],
+          "description": "Public visibility flag matched by security rules and queries."
+        },
+        "importCount": {
+          "type": "integer",
+          "description": "Count of community imports."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "authorId",
+        "authorName",
+        "title",
+        "description",
+        "packType",
+        "category",
+        "protocol",
+        "frequencyHz",
+        "payloadData",
+        "visibility",
+        "importCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private companion profile and counters scoped strictly to each authenticated user."
+    },
+    "/users/{userId}/vault_items/{itemId}": {
+      "schema": { "$ref": "#/entities/VaultItem" },
+      "description": "Private cloud-synced hardware signal vault scoped strictly to the owning user."
+    },
+    "/community_packs/{packId}": {
+      "schema": { "$ref": "#/entities/CommunityPack" },
+      "description": "Publicly browsable declarative signal packs published by authenticated users."
+    }
+  }
+}

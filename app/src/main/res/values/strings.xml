@@ -1,0 +1,64 @@
+<resources>
+    <string name="app_name">Floppy</string>
+    <string name="app_tagline">Clean Hardware, Wireless &amp; Cloud Multi-Tool</string>
+
+    <!-- Navigation -->
+    <string name="nav_hub">Hub</string>
+    <string name="nav_online">Online</string>
+    <string name="nav_ir">Infrared</string>
+    <string name="nav_radio">NFC &amp; BLE</string>
+    <string name="nav_nfc">NFC</string>
+    <string name="nav_ble">BLE</string>
+    <string name="nav_net">Net &amp; USB</string>
+
+    <!-- Hub & Dolphin Companion -->
+    <string name="hub_privacy_badge">100% Local • Zero Remote</string>
+    <string name="hub_hardware_matrix">Hardware Readiness</string>
+    <string name="hub_quick_launch">Protocol Deck</string>
+    <string name="hub_vault_summary">Local Signal Vault</string>
+    <string name="hub_audit_action">Privacy Audit</string>
+    <string name="hub_toggle_theme">Switch theme</string>
+
+    <!-- Infrared Studio -->
+    <string name="ir_title">Infrared Studio</string>
+    <string name="ir_blaster_ready">IR Blaster Ready</string>
+    <string name="ir_blaster_missing">No Built-in IR Emitter</string>
+    <string name="ir_power_sweep">Universal Power Sweep</string>
+    <string name="ir_custom_signal">Add Custom IR Signal</string>
+    <string name="ir_waveform_label">Pulse Train Preview</string>
+
+    <!-- NFC Inspector -->
+    <string name="nfc_title">NFC Inspector</string>
+    <string name="nfc_ready">Reader Active — Hold Tag Near Back</string>
+    <string name="nfc_disabled">NFC Is Turned Off</string>
+    <string name="nfc_unsupported">No NFC Hardware Detected</string>
+    <string name="nfc_open_settings">Open NFC Settings</string>
+    <string name="nfc_vault_title">Saved Tags Vault</string>
+
+    <!-- BLE Explorer -->
+    <string name="ble_title">BLE Explorer</string>
+    <string name="ble_scan_start">Start Scan</string>
+    <string name="ble_scan_stop">Stop Scan</string>
+    <string name="ble_permission_needed">Bluetooth Scan Permission Required</string>
+    <string name="ble_grant_permission">Grant Permission</string>
+    <string name="ble_gatt_inspect">Inspect GATT</string>
+
+    <!-- Network & USB -->
+    <string name="net_title">LAN &amp; USB Lab</string>
+    <string name="net_lan_only_notice">Strictly Private LAN Only — External IPs Blocked</string>
+    <string name="net_probe_host">Probe Local Host</string>
+    <string name="usb_title">USB OTG Peripherals</string>
+    <string name="usb_refresh">Refresh Bus</string>
+
+    <!-- Privacy & Security Audit -->
+    <string name="audit_title">Clean-Room Security Audit</string>
+    <string name="audit_subtitle">Built from scratch without remote C2, telemetry, or dynamic plugin execution.</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_dolphin_banner">Floppy cyber-dolphin companion illustration</string>
+    <string name="cd_vault_illustration">NFC, Radar, and Infrared hardware illustration</string>
+    <string name="cd_back">Navigate back</string>
+    <string name="cd_delete">Delete item</string>
+    <string name="cd_transmit">Transmit infrared signal</string>
+    <string name="cd_bookmark">Bookmark device</string>
+</resources>

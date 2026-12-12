@@ -1,0 +1,194 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Blueprints (Anti-Update-Gap) ---
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.companionName is string && data.companionName.size() >= 1 && data.companionName.size() <= 30 &&
+        data.xp is int && data.xp >= 0 && data.xp <= 1000000 &&
+        data.irTransmits is int && data.irTransmits >= 0 && data.irTransmits <= 1000000 &&
+        data.nfcReads is int && data.nfcReads >= 0 && data.nfcReads <= 1000000 &&
+        data.bleScans is int && data.bleScans >= 0 && data.bleScans <= 1000000 &&
+        data.netProbes is int && data.netProbes >= 0 && data.netProbes <= 1000000 &&
+        data.darkTheme is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidVaultItem(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.itemType is string && data.itemType in ['IR_SIGNAL', 'IR_MACRO', 'NFC_TAG', 'BLE_BOOKMARK'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 80 &&
+        data.subtitle is string && data.subtitle.size() <= 120 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+        data.protocol is string && data.protocol.size() >= 1 && data.protocol.size() <= 40 &&
+        data.frequencyHz is int && data.frequencyHz >= 0 && data.frequencyHz <= 100000 &&
+        data.payload is string && data.payload.size() >= 1 && data.payload.size() <= 4096 &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCommunityPack(data) {
+      return data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+        data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 40 &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 60 &&
+        data.description is string && data.description.size() >= 3 && data.description.size() <= 240 &&
+        data.packType is string && data.packType in ['IR_SIGNAL', 'IR_MACRO', 'NET_PRESET'] &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+        data.protocol is string && data.protocol.size() >= 1 && data.protocol.size() <= 40 &&
+        data.frequencyHz is int && data.frequencyHz >= 0 && data.frequencyHz <= 100000 &&
+        data.payloadData is string && data.payloadData.size() >= 1 && data.payloadData.size() <= 4096 &&
+        data.visibility is string && data.visibility == 'public' &&
+        data.importCount is int && data.importCount >= 0 && data.importCount <= 10000000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // --- /users/{userId} (Private Companion Profile) ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+        isValidId(userId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().keys().hasAll([
+          'userId', 'companionName', 'xp', 'irTransmits', 'nfcReads',
+          'bleScans', 'netProbes', 'darkTheme', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'companionName', 'xp', 'irTransmits', 'nfcReads',
+          'bleScans', 'netProbes', 'darkTheme', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+        isValidId(userId) &&
+        isValidUserProfile(incoming()) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'companionName', 'xp', 'irTransmits', 'nfcReads',
+          'bleScans', 'netProbes', 'darkTheme', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // --- /users/{userId}/vault_items/{itemId} (Private Cloud Vault) ---
+      match /vault_items/{itemId} {
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+          isValidId(itemId) &&
+          incoming().userId == request.auth.uid &&
+          incoming().keys().hasAll([
+            'userId', 'itemType', 'title', 'subtitle', 'category',
+            'protocol', 'frequencyHz', 'payload', 'createdAt', 'updatedAt'
+          ]) &&
+          incoming().keys().hasOnly([
+            'userId', 'itemType', 'title', 'subtitle', 'category',
+            'protocol', 'frequencyHz', 'payload', 'notes', 'createdAt', 'updatedAt'
+          ]) &&
+          isValidVaultItem(incoming());
+
+        allow update: if isOwner(userId) &&
+          isValidId(itemId) &&
+          isValidVaultItem(incoming()) &&
+          incoming().userId == existing().userId &&
+          incoming().itemType == existing().itemType &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'subtitle', 'category', 'protocol', 'frequencyHz',
+            'payload', 'notes', 'updatedAt'
+          ]);
+
+        allow delete: if isOwner(userId) && isValidId(itemId);
+      }
+    }
+
+    // --- /community_packs/{packId} (Declarative Online Signal Packs) ---
+    match /community_packs/{packId} {
+      allow get: if isSignedIn() &&
+        isValidId(packId) &&
+        (existing().visibility == 'public' || existing().authorId == request.auth.uid);
+
+      allow list: if isSignedIn() &&
+        (existing().visibility == 'public' || existing().authorId == request.auth.uid);
+
+      allow create: if isSignedIn() &&
+        isValidId(packId) &&
+        incoming().authorId == request.auth.uid &&
+        incoming().importCount == 0 &&
+        incoming().keys().hasAll([
+          'authorId', 'authorName', 'title', 'description', 'packType',
+          'category', 'protocol', 'frequencyHz', 'payloadData',
+          'visibility', 'importCount', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'authorId', 'authorName', 'title', 'description', 'packType',
+          'category', 'protocol', 'frequencyHz', 'payloadData',
+          'visibility', 'importCount', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidCommunityPack(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(packId) &&
+        isValidCommunityPack(incoming()) &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          // Action 1: Author edits pack details
+          (
+            existing().authorId == request.auth.uid &&
+            incoming().importCount == existing().importCount &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'authorName', 'title', 'description', 'category',
+              'protocol', 'frequencyHz', 'payloadData', 'updatedAt'
+            ])
+          ) ||
+          // Action 2: Authenticated user increments importCount by +1 on import
+          (
+            existing().visibility == 'public' &&
+            incoming().importCount == existing().importCount + 1 &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'importCount', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isSignedIn() &&
+        isValidId(packId) &&
+        existing().authorId == request.auth.uid;
+    }
+  }
+}

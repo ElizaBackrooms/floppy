@@ -1,0 +1,6 @@
+{
+  "name": "Floppy",
+  "description": "A clean hardware and wireless multi-tool for Android featuring an Infrared remote studio, NFC tag inspector, BLE GATT explorer, paired Bluetooth HID remote, LAN & online DNS/TLS diagnostics, USB peripheral inspector, private Cloud Vault sync, and safe declarative Community Signal Packs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
